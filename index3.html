@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bir Dokunuş</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  height: 100vh;
+  background: radial-gradient(circle at top, #ffffff, #f2e9e4);
+  overflow: hidden;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.intro {
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  text-align: center;
+  font-size: 1.25rem;
+  color: #777;
+  letter-spacing: 0.5px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity: .6; }
+  50% { opacity: 1; }
+}
+
+.particle {
+  position: absolute;
+  font-size: 26px;
+  pointer-events: none;
+  animation: floatUp 2.5s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: scale(0.3) translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.4) translateY(-120px);
+    opacity: 0;
+  }
+}
+
+#message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 2.5s ease;
+  padding: 24px;
+}
+
+#message h1 {
+  font-size: 2rem;
+  color: #3d3d3d;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+#message p {
+  margin-top: 18px;
+  font-size: 1.15rem;
+  color: #555;
+  line-height: 1.6;
+}
+
+#signature {
+  margin-top: 22px;
+  display: block;
+  font-size: 0.9rem;
+  color: #888;
+  font-style: italic;
+}
+
+.fade-line {
+  opacity: 0;
+  animation: fadeIn 2s forwards;
+}
+
+.fade-line:nth-child(1) { animation-delay: 0s; }
+.fade-line:nth-child(2) { animation-delay: 1.2s; }
+.fade-line:nth-child(3) { animation-delay: 2.4s; }
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="intro">Ekrana dokun…</div>
+
+<div id="message">
+  <h1>
+    <div class="fade-line">Aleyna,</div>
+    <div class="fade-line">hayatıma dokunduğunda</div>
+    <div class="fade-line">her şey böyle açıyor.</div>
+  </h1>
+
+  <p>
+    Bugün doğum günün değil ama<br>
+    <strong>iyi ki doğmuşsun,</strong><br>
+    dünyaya güzellik katmışsın<br>
+    ve benimle tanışmışsın.
+  </p>
+
+  <span id="signature">— bazen bir dokunuş, her şeyi değiştirir</span>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_4c7c2f07ab.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const particles = ["🌹", "🌸", "❤️"];
+let count = 0;
+let musicStarted = false;
+
+const message = document.getElementById("message");
+const intro = document.querySelector(".intro");
+const music = document.getElementById("bgMusic");
+
+music.volume = 0;
+
+function fadeInMusic() {
+  let v = 0;
+  const fade = setInterval(() => {
+    v += 0.02;
+    music.volume = Math.min(v, 0.35);
+    if (v >= 0.35) clearInterval(fade);
+  }, 100);
+}
+
+function createParticle(x, y) {
+  const p = document.createElement("div");
+  p.className = "particle";
+  p.textContent = particles[Math.floor(Math.random() * particles.length)];
+  p.style.left = x + "px";
+  p.style.top = y + "px";
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 2500);
+}
+
+function interact(x, y) {
+  count++;
+  createParticle(x, y);
+
+  if (!musicStarted) {
+    music.play().catch(() => {});
+    fadeInMusic();
+    musicStarted = true;
+  }
+
+  if (count > 14) {
+    intro.style.display = "none";
+    message.style.opacity = 1;
+  }
+}
+
+document.addEventListener("mousemove", e => {
+  interact(e.clientX, e.clientY);
+});
+
+document.addEventListener("touchmove", e => {
+  const t = e.touches[0];
+  interact(t.clientX, t.clientY);
+});
+</script>
+
+</body>
+</html>
